@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Financeira UFRRJ - Monitoria</title>
+  <meta name="description"
+    content="Calculadora de Matemática Financeira para estudantes da UFRRJ. Resolve Juros Simples e Compostos com passo a passo." />
+
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ========================================================
+       CSS CUSTOM PROPERTIES (Design Tokens)
+    ======================================================== */
+    :root {
+      --navy-900: #0a1628;
+      --navy-800: #0f2140;
+      --navy-700: #152d54;
+      --navy-600: #1b3a6b;
+      --navy-500: #234d8a;
+      --gold-400: #d4a844;
+      --gold-500: #c4952e;
+      --gold-300: #e8c76a;
+      --green-400: #34d399;
+      --green-500: #10b981;
+      --green-600: #059669;
+      --white: #ffffff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-700: #334155;
+      --shadow-sm: 0 1px 2px rgba(10, 22, 40, .05);
+      --shadow-md: 0 4px 20px rgba(10, 22, 40, .1);
+      --shadow-lg: 0 10px 40px rgba(10, 22, 40, .15);
+      --shadow-xl: 0 20px 60px rgba(10, 22, 40, .2);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --transition: .3s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    /* ========================================================
+       GLOBAL & BASE
+    ======================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-800) 40%, var(--navy-700) 100%);
+      color: var(--gray-100);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background particles */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(212, 168, 68, .06) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(52, 211, 153, .05) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(35, 77, 138, .08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ========================================================
+       HEADER
+    ======================================================== */
+    .app-header {
+      background: rgba(10, 22, 40, .85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 168, 68, .15);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .app-header .brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: var(--navy-900);
+      box-shadow: 0 4px 12px rgba(212, 168, 68, .3);
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--white);
+      letter-spacing: -.02em;
+    }
+
+    .brand-text span {
+      font-size: .75rem;
+      font-weight: 400;
+      color: var(--gold-300);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    /* ========================================================
+       MAIN CONTAINER
+    ======================================================== */
+    .main-container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 2.5rem auto;
+      padding: 0 1rem 3rem;
+    }
+
+    /* ========================================================
+       GLASS CARD
+    ======================================================== */
+    .glass-card {
+      background: rgba(15, 33, 64, .55);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 2rem;
+      transition: box-shadow var(--transition);
+    }
+
+    .glass-card:hover {
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* ========================================================
+       REGIME TOGGLE (Custom Pill Switch)
+    ======================================================== */
+    .regime-toggle {
+      display: flex;
+      background: rgba(10, 22, 40, .6);
+      border-radius: 50px;
+      padding: 4px;
+      border: 1px solid rgba(255, 255, 255, .06);
+      margin-bottom: 2rem;
+    }
+
+    .regime-toggle label {
+      flex: 1;
+      text-align: center;
+      padding: .65rem 1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      transition: all var(--transition);
+      user-select: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .regime-toggle input {
+      display: none;
+    }
+
+    .regime-toggle input:checked+label {
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      color: var(--navy-900);
+      box-shadow: 0 4px 16px rgba(212, 168, 68, .35);
+    }
+
+    /* ========================================================
+       FORM INPUTS
+    ======================================================== */
+    .form-section-title {
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--gold-300);
+      margin-bottom: 1rem;
+      padding-bottom: .5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .input-group-custom {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+
+    .input-group-custom label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--gray-300);
+      margin-bottom: .35rem;
+    }
+
+    .input-group-custom label .badge-hint {
+      font-weight: 400;
+      font-size: .68rem;
+      color: var(--gray-500);
+      margin-left: .35rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper .prefix,
+    .input-wrapper .suffix {
+      position: absolute;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      pointer-events: none;
+      transition: color var(--transition);
+    }
+
+    .input-wrapper .prefix {
+      left: 14px;
+    }
+
+    .input-wrapper .suffix {
+      right: 14px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(10, 22, 40, .5);
+      border: 1.5px solid rgba(255, 255, 255, .1);
+      border-radius: var(--radius-sm);
+      padding: .75rem 1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      font-weight: 500;
+      color: var(--white);
+      transition: all var(--transition);
+      outline: none;
+    }
+
+    .input-field.has-prefix {
+      padding-left: 2.5rem;
+    }
+
+    .input-field.has-suffix {
+      padding-right: 2.5rem;
+    }
+
+    .input-field::placeholder {
+      color: var(--gray-500);
+      font-weight: 400;
+      font-size: .82rem;
+    }
+
+    .input-field:focus {
+      border-color: var(--gold-400);
+      box-shadow: 0 0 0 3px rgba(212, 168, 68, .15);
+    }
+
+    .input-field:focus~.prefix,
+    .input-field:focus~.suffix {
+      color: var(--gold-300);
+    }
+
+    /* ========================================================
+       CALCULATE BUTTON
+    ======================================================== */
+    .btn-calculate {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      width: 100%;
+      padding: .9rem 2rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--green-500), var(--green-600));
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: 0 4px 20px rgba(16, 185, 129, .3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-calculate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, .15), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .btn-calculate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(16, 185, 129, .4);
+    }
+
+    .btn-calculate:hover::before {
+      opacity: 1;
+    }
+
+    .btn-calculate:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 10px rgba(16, 185, 129, .3);
+    }
+
+    .btn-calculate i {
+      font-size: 1.1rem;
+    }
+
+    /* ========================================================
+       RESET BUTTON
+    ======================================================== */
+    .btn-reset {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      width: 100%;
+      padding: .7rem 1.5rem;
+      margin-top: .75rem;
+      border: 1.5px solid rgba(255, 255, 255, .1);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--gray-400);
+      font-family: 'Inter', sans-serif;
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-reset:hover {
+      border-color: rgba(255, 255, 255, .2);
+      color: var(--white);
+      background: rgba(255, 255, 255, .04);
+    }
+
+    /* ========================================================
+       ERROR MESSAGE
+    ======================================================== */
+    .error-box {
+      display: none;
+      background: rgba(239, 68, 68, .12);
+      border: 1px solid rgba(239, 68, 68, .25);
+      border-radius: var(--radius-sm);
+      padding: .85rem 1rem;
+      margin-bottom: 1.25rem;
+      color: #fca5a5;
+      font-size: .82rem;
+      font-weight: 500;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .error-box.show {
+      display: flex;
+    }
+
+    .error-box i {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* ========================================================
+       RESULTS AREA
+    ======================================================== */
+    .results-section {
+      margin-top: 2rem;
+      display: none;
+    }
+
+    .results-section.show {
+      display: block;
+      animation: slideUp .5s cubic-bezier(.22, 1, .36, 1) forwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Result Highlight Card */
+    .result-highlight {
+      background: linear-gradient(135deg, rgba(16, 185, 129, .12), rgba(52, 211, 153, .06));
+      border: 1px solid rgba(52, 211, 153, .2);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-highlight .result-label {
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--green-400);
+      margin-bottom: .5rem;
+    }
+
+    .result-highlight .result-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -.02em;
+      line-height: 1.2;
+    }
+
+    .result-highlight .result-variable {
+      display: inline-block;
+      margin-top: .5rem;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--gray-400);
+      background: rgba(255, 255, 255, .06);
+      padding: .25rem .75rem;
+      border-radius: 50px;
+    }
+
+    /* Step-by-step card */
+    .steps-card {
+      background: rgba(10, 22, 40, .5);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .steps-card-header {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: 1rem 1.25rem;
+      background: rgba(255, 255, 255, .03);
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition);
+    }
+
+    .steps-card-header:hover {
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .steps-card-header i {
+      color: var(--gold-400);
+      font-size: 1.1rem;
+    }
+
+    .steps-card-header span {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--gray-200);
+    }
+
+    .steps-card-header .toggle-icon {
+      margin-left: auto;
+      color: var(--gray-400);
+      transition: transform var(--transition);
+    }
+
+    .steps-card-header.collapsed .toggle-icon {
+      transform: rotate(-90deg);
+    }
+
+    .steps-card-body {
+      padding: 1.25rem;
+      animation: fadeIn .4s ease;
+    }
+
+    .step-item {
+      margin-bottom: 1.25rem;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(212, 168, 68, .25);
+    }
+
+    .step-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-number {
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gold-400);
+      margin-bottom: .35rem;
+    }
+
+    .step-text {
+      font-size: .85rem;
+      color: var(--gray-300);
+      line-height: 1.65;
+    }
+
+    .step-text .formula {
+      display: inline-block;
+      background: rgba(255, 255, 255, .06);
+      padding: .2rem .6rem;
+      border-radius: 4px;
+      font-family: 'Courier New', Consolas, monospace;
+      font-size: .82rem;
+      color: var(--gold-300);
+      margin: .25rem 0;
+      word-break: break-all;
+    }
+
+    .step-text .highlight {
+      color: var(--green-400);
+      font-weight: 600;
+    }
+
+    /* ========================================================
+       FOOTER
+    ======================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: .72rem;
+      color: var(--gray-500);
+    }
+
+    .app-footer a {
+      color: var(--gold-400);
+      text-decoration: none;
+    }
+
+    .app-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ========================================================
+       INFO TOOLTIP
+    ======================================================== */
+    .info-tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .08);
+      font-size: .6rem;
+      color: var(--gray-400);
+      cursor: help;
+      margin-left: .3rem;
+      vertical-align: middle;
+    }
+
+    /* ========================================================
+       UNIT SELECT DROPDOWNS
+    ======================================================== */
+    .input-with-unit {
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+    }
+
+    .input-with-unit .input-wrapper {
+      flex: 1;
+    }
+
+    .unit-select {
+      width: auto;
+      min-width: 120px;
+      background: rgba(10, 22, 40, .5);
+      border: 1.5px solid rgba(255, 255, 255, .1);
+      border-radius: var(--radius-sm);
+      padding: .75rem .6rem;
+      font-family: 'Inter', sans-serif;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--white);
+      transition: all var(--transition);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .6rem center;
+      padding-right: 1.8rem;
+    }
+
+    .unit-select option {
+      background: var(--navy-800);
+      color: var(--white);
+    }
+
+    .unit-select:focus {
+      border-color: var(--gold-400);
+      box-shadow: 0 0 0 3px rgba(212, 168, 68, .15);
+    }
+
+    /* Conversion info alert */
+    .conversion-info {
+      background: rgba(212, 168, 68, .1);
+      border: 1px solid rgba(212, 168, 68, .2);
+      border-left: 3px solid var(--gold-400);
+      border-radius: var(--radius-sm);
+      padding: .75rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: .78rem;
+      color: var(--gold-300);
+      display: none;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .conversion-info.show {
+      display: flex;
+    }
+
+    .conversion-info i {
+      flex-shrink: 0;
+    }
+
+    /* ========================================================
+       RESPONSIVE
+    ======================================================== */
+    @media (max-width: 576px) {
+      .main-container {
+        margin-top: 1.5rem;
+      }
+
+      .glass-card {
+        padding: 1.25rem;
+      }
+
+      .result-highlight .result-value {
+        font-size: 1.5rem;
+      }
+
+      .brand-text h1 {
+        font-size: 1rem;
+      }
+
+      .input-with-unit {
+        flex-direction: column;
+        gap: .35rem;
+      }
+
+      .unit-select {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================
+       HEADER
+  ============================ -->
+  <header class="app-header">
+    <div class="container">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="bi bi-calculator-fill"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Calculadora Financeira UFRRJ</h1>
+          <span>Monitoria · Matemática Financeira</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================
+       MAIN CONTENT
+  ============================ -->
+  <main class="main-container">
+    <div class="glass-card">
+
+      <!-- Regime Toggle -->
+      <div class="regime-toggle" role="radiogroup" aria-label="Tipo de juros">
+        <input type="radio" name="regime" id="regimeSimples" value="simples" />
+        <label for="regimeSimples"><i class="bi bi-dash-lg me-1"></i>Juros Simples</label>
+        <input type="radio" name="regime" id="regimeCompostos" value="compostos" checked />
+        <label for="regimeCompostos"><i class="bi bi-graph-up-arrow me-1"></i>Juros Compostos</label>
+      </div>
+
+      <!-- Error Box -->
+      <div class="error-box" id="errorBox" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span id="errorMsg"></span>
+      </div>
+
+      <!-- Form -->
+      <form id="calcForm" autocomplete="off">
+        <p class="form-section-title"><i class="bi bi-sliders me-1"></i>Variáveis (deixe em branco o que deseja
+          descobrir)</p>
+
+        <!-- PV -->
+        <div class="input-group-custom">
+          <label for="inputPV">
+            Capital Inicial / Valor Presente (PV)
+            <span class="badge-hint">R$</span>
+          </label>
+          <div class="input-wrapper">
+            <input type="text" class="input-field has-prefix" id="inputPV" placeholder="Ex: 1.250,00"
+              inputmode="decimal" />
+            <span class="prefix">R$</span>
+          </div>
+        </div>
+
+        <!-- FV -->
+        <div class="input-group-custom">
+          <label for="inputFV">
+            Montante / Valor Futuro (FV)
+            <span class="badge-hint">R$</span>
+          </label>
+          <div class="input-wrapper">
+            <input type="text" class="input-field has-prefix" id="inputFV" placeholder="Ex: 2.500,00"
+              inputmode="decimal" />
+            <span class="prefix">R$</span>
+          </div>
+        </div>
+
+        <!-- i -->
+        <div class="input-group-custom">
+          <label for="inputI">
+            Taxa de Juros (i)
+            <span class="badge-hint">%</span>
+          </label>
+          <div class="input-with-unit">
+            <div class="input-wrapper">
+              <input type="text" class="input-field has-suffix" id="inputI" placeholder="Ex: 2,5" inputmode="decimal" />
+              <span class="suffix">%</span>
+            </div>
+            <select class="unit-select" id="unitI" aria-label="Unidade da taxa">
+              <option value="mes">ao mês</option>
+              <option value="ano">ao ano</option>
+              <option value="dia">ao dia</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- n -->
+        <div class="input-group-custom">
+          <label for="inputN">
+            Prazo (n)
+          </label>
+          <div class="input-with-unit">
+            <div class="input-wrapper">
+              <input type="text" class="input-field" id="inputN" placeholder="Ex: 12" inputmode="decimal" />
+            </div>
+            <select class="unit-select" id="unitN" aria-label="Unidade do prazo">
+              <option value="mes">meses</option>
+              <option value="ano">anos</option>
+              <option value="dia">dias</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <button type="submit" class="btn-calculate" id="btnCalc">
+          <i class="bi bi-lightning-charge-fill"></i>
+          Calcular
+        </button>
+        <button type="button" class="btn-reset" id="btnReset">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          Limpar Campos
+        </button>
+      </form>
+
+      <!-- ============================
+           RESULTS
+      ============================ -->
+      <section class="results-section" id="resultsSection" aria-live="polite">
+
+        <!-- Result Highlight -->
+        <div class="result-highlight">
+          <div class="result-label" id="resultLabel">Valor Encontrado</div>
+          <div class="result-value" id="resultValue">—</div>
+          <div class="result-variable" id="resultVariable"></div>
+        </div>
+
+        <!-- Step by step -->
+        <div class="steps-card">
+          <div class="steps-card-header" id="stepsToggle">
+            <i class="bi bi-journal-code"></i>
+            <span>Resolução Passo a Passo</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
+          </div>
+          <div class="steps-card-body" id="stepsBody">
+            <!-- Steps injected by JS -->
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.glass-card -->
+  </main>
+
+  <!-- ============================
+       FOOTER
+  ============================ -->
+  <footer class="app-footer">
+    Calculadora Financeira UFRRJ &mdash; Projeto de Monitoria &copy; 2026
+  </footer>
+
+  <!-- Bootstrap JS Bundle (para tooltips se necessário) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /**
+     * =====================================================
+     * Calculadora Financeira UFRRJ – Monitoria
+     * JavaScript: Lógica de cálculo, validação e exibição
+     * =====================================================
+     */
+
+    // ==========================
+    // REFERÊNCIAS DO DOM
+    // ==========================
+    const form = document.getElementById('calcForm');
+    const inputPV = document.getElementById('inputPV');
+    const inputFV = document.getElementById('inputFV');
+    const inputI = document.getElementById('inputI');
+    const inputN = document.getElementById('inputN');
+    const errorBox = document.getElementById('errorBox');
+    const errorMsg = document.getElementById('errorMsg');
+    const resultsSection = document.getElementById('resultsSection');
+    const resultLabel = document.getElementById('resultLabel');
+    const resultValue = document.getElementById('resultValue');
+    const resultVariable = document.getElementById('resultVariable');
+    const stepsBody = document.getElementById('stepsBody');
+    const stepsToggle = document.getElementById('stepsToggle');
+    const btnReset = document.getElementById('btnReset');
+    const unitI = document.getElementById('unitI');
+    const unitN = document.getElementById('unitN');
+
+    // Mapeamento de rótulos para as unidades
+    const unitLabels = { dia: 'ao dia', mes: 'ao mês', ano: 'ao ano' };
+    const unitLabelsPrazo = { dia: 'dias', mes: 'meses', ano: 'anos' };
+
+    /**
+     * Número de períodos menores contidos em um período maior.
+     * Usado para calcular taxas proporcionais e equivalentes.
+     */
+    const periodsIn = {
+      'ano_mes': 12,
+      'ano_dia': 360,
+      'mes_dia': 30
+    };
+
+    /**
+     * Retorna { multiply: bool, factor: int, exponent: fração } para converter taxa de 'from' para 'to'.
+     * multiply=false → dividir; multiply=true → multiplicar (proporcional).
+     * Para equivalente, exponent é a fração quero/tenho.
+     */
+    function getConversionInfo(from, to) {
+      // Chave canônica: sempre "maior_menor"
+      const key1 = `${from}_${to}`;
+      const key2 = `${to}_${from}`;
+      if (periodsIn[key1]) {
+        // from é maior que to (ex: ano→mês) → dividir por fator
+        return { divide: true, factor: periodsIn[key1], exponent: 1 / periodsIn[key1] };
+      } else if (periodsIn[key2]) {
+        // from é menor que to (ex: mês→ano) → multiplicar por fator
+        return { divide: false, factor: periodsIn[key2], exponent: periodsIn[key2] };
+      }
+      return { divide: false, factor: 1, exponent: 1 };
+    }
+
+    /**
+     * Converte a taxa de juros (decimal) da unidade 'from' para 'to'.
+     * Juros Simples  → taxa proporcional (linear): ÷ ou × pelo fator.
+     * Juros Compostos → taxa equivalente (exponencial): (1+i)^(1/f)−1 ou (1+i)^f−1.
+     * Retorna { convertedRate, conversionSteps[] }.
+     */
+    function convertRate(iDecimal, from, to, regime, rawI) {
+      if (from === to) return { convertedRate: iDecimal, conversionSteps: [] };
+
+      const info = getConversionInfo(from, to);
+      let convertedRate;
+      const steps = [];
+      const fromLabel = unitLabels[from];
+      const toLabel = unitLabels[to];
+      const iPct = iDecimal * 100;
+
+      if (regime === 'simples') {
+        // Taxa proporcional (convenção linear)
+        const op = info.divide ? '÷' : '×';
+        convertedRate = info.divide ? (iDecimal / info.factor) : (iDecimal * info.factor);
+        const newPct = convertedRate * 100;
+
+        steps.push({
+          title: 'Conversão da Taxa (Proporcional — Juros Simples)',
+          text: `A taxa informada é <strong>${rawI}% ${fromLabel}</strong>, mas o prazo está em <strong>${unitLabelsPrazo[to]}</strong>.<br>` +
+            `Convenção linear: <span class="formula">i(${toLabel}) = i(${fromLabel}) ${op} ${info.factor}</span><br>` +
+            `<span class="formula">i = ${formatNumber(iPct, 4)}% ${op} ${info.factor} = ${formatNumber(newPct, 4)}% ${toLabel}</span><br>` +
+            `Em decimal: <span class="highlight">${formatNumber(convertedRate, 6)}</span>`
+        });
+      } else {
+        // Taxa equivalente (convenção exponencial)
+        // i_eq = (1 + i)^exponent − 1
+        convertedRate = Math.pow(1 + iDecimal, info.exponent) - 1;
+        const newPct = convertedRate * 100;
+        const base = 1 + iDecimal;
+
+        // Texto do expoente amigável
+        const expText = info.divide ? `1/${info.factor}` : `${info.factor}/1`;
+
+        steps.push({
+          title: 'Conversão da Taxa (Equivalente — Juros Compostos)',
+          text: `A taxa informada é <strong>${rawI}% ${fromLabel}</strong>, mas o prazo está em <strong>${unitLabelsPrazo[to]}</strong>.<br>` +
+            `Fórmula: <span class="formula">i_eq = (1 + i)^(${expText}) − 1</span><br>` +
+            `<span class="formula">i_eq = (1 + ${formatNumber(iDecimal, 4)})^(${formatNumber(info.exponent, 6)}) − 1</span><br>` +
+            `<span class="formula">i_eq = (${formatNumber(base, 6)})^(${formatNumber(info.exponent, 6)}) − 1</span><br>` +
+            `<span class="formula">i_eq = ${formatNumber(Math.pow(base, info.exponent), 6)} − 1 = ${formatNumber(convertedRate, 6)}</span><br>` +
+            `Taxa equivalente: <span class="highlight">${formatNumber(newPct, 4)}% ${toLabel}</span>`
+        });
+      }
+
+      return { convertedRate, conversionSteps: steps };
+    }
+
+    // ==========================
+    // HELPERS DE FORMATAÇÃO pt-BR
+    // ==========================
+
+    /**
+     * Converte uma string no formato pt-BR (ex: "1.250,50") para float JS (1250.50).
+     * Remove espaços, pontos de milhar, e troca vírgula por ponto decimal.
+     * Retorna NaN se a string não representar um número válido.
+     */
+    function parsePtBR(str) {
+      if (!str || str.trim() === '') return NaN;
+      // Remove espaços
+      let cleaned = str.trim();
+      // Remove pontos de milhar
+      cleaned = cleaned.replace(/\./g, '');
+      // Troca vírgula decimal por ponto
+      cleaned = cleaned.replace(',', '.');
+      const num = parseFloat(cleaned);
+      return num;
+    }
+
+    /**
+     * Formata um número JS para o padrão monetário brasileiro (2 casas decimais).
+     * Exemplo: 1250.5 → "1.250,50"
+     */
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(value);
+    }
+
+    /**
+     * Formata um número JS como taxa percentual (até 4 casas decimais).
+     * Exemplo: 0.025 → "2,5000"
+     */
+    function formatRate(value) {
+      // value já é decimal (ex: 0.025), converte para percentual
+      const pct = value * 100;
+      return new Intl.NumberFormat('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 4
+      }).format(pct);
+    }
+
+    /**
+     * Formata um número genérico com até 4 casas decimais (para passos intermediários).
+     */
+    function formatNumber(value, decimals = 4) {
+      const minDec = Math.min(2, decimals);
+      return new Intl.NumberFormat('pt-BR', {
+        minimumFractionDigits: minDec,
+        maximumFractionDigits: decimals
+      }).format(value);
+    }
+
+    // ==========================
+    // MÁSCARAS DE INPUT
+    // ==========================
+
+    /**
+     * Aplica formatação pt-BR enquanto o usuário digita nos campos monetários (PV, FV).
+     * Permite dígitos, vírgula e ponto.
+     */
+    function maskMoneyInput(e) {
+      let val = e.target.value;
+      // Permite apenas dígitos, vírgula e ponto
+      val = val.replace(/[^0-9.,]/g, '');
+      e.target.value = val;
+    }
+
+    /**
+     * Aplica formatação no campo de taxa (permite dígitos e vírgula).
+     */
+    function maskRateInput(e) {
+      let val = e.target.value;
+      val = val.replace(/[^0-9,.\-]/g, '');
+      e.target.value = val;
+    }
+
+    // Eventos de máscara (restringe caracteres inválidos)
+    inputPV.addEventListener('input', maskMoneyInput);
+    inputFV.addEventListener('input', maskMoneyInput);
+    inputI.addEventListener('input', maskRateInput);
+    inputN.addEventListener('input', maskRateInput);
+
+    // ==========================
+    // TOGGLE DO PASSO A PASSO
+    // ==========================
+    stepsToggle.addEventListener('click', () => {
+      stepsToggle.classList.toggle('collapsed');
+      stepsBody.style.display = stepsToggle.classList.contains('collapsed') ? 'none' : 'block';
+    });
+
+    // ==========================
+    // LIMPAR
+    // ==========================
+    btnReset.addEventListener('click', () => {
+      form.reset();
+      hideError();
+      resultsSection.classList.remove('show');
+      // Garante que o regime Compostos esteja selecionado por padrão
+      document.getElementById('regimeCompostos').checked = true;
+      // Resetar selects para valores padrão
+      unitI.value = 'mes';
+      unitN.value = 'mes';
+    });
+
+    // ==========================
+    // EXIBIR / OCULTAR ERROS
+    // ==========================
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorBox.classList.add('show');
+    }
+
+    function hideError() {
+      errorBox.classList.remove('show');
+    }
+
+    // ==========================
+    // EVENTO PRINCIPAL: CALCULAR
+    // ==========================
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+      resultsSection.classList.remove('show');
+
+      // 1) Ler o regime selecionado
+      const regime = document.querySelector('input[name="regime"]:checked').value;
+
+      // 2) Ler e parsear os valores dos inputs
+      const rawPV = inputPV.value.trim();
+      const rawFV = inputFV.value.trim();
+      const rawI = inputI.value.trim();
+      const rawN = inputN.value.trim();
+
+      // Determinar quais campos estão vazios
+      const emptyFields = [];
+      if (rawPV === '') emptyFields.push('PV');
+      if (rawFV === '') emptyFields.push('FV');
+      if (rawI === '') emptyFields.push('i');
+      if (rawN === '') emptyFields.push('n');
+
+      // Validação: exatamente 1 campo vazio
+      if (emptyFields.length === 0) {
+        showError('Deixe exatamente 1 campo em branco para que o sistema calcule o valor desconhecido.');
+        return;
+      }
+      if (emptyFields.length > 1) {
+        showError(`Você deixou ${emptyFields.length} campos em branco (${emptyFields.join(', ')}). Preencha todos, exceto o que deseja descobrir.`);
+        return;
+      }
+
+      const missing = emptyFields[0];
+
+      // 3) Parsear os valores preenchidos
+      let PV, FV, i, n;
+
+      if (missing !== 'PV') {
+        PV = parsePtBR(rawPV);
+        if (isNaN(PV) || PV < 0) { showError('Valor Presente (PV) inválido. Use o formato brasileiro (ex: 1.250,00).'); return; }
+      }
+      if (missing !== 'FV') {
+        FV = parsePtBR(rawFV);
+        if (isNaN(FV) || FV < 0) { showError('Valor Futuro (FV) inválido. Use o formato brasileiro (ex: 2.500,00).'); return; }
+      }
+      if (missing !== 'i') {
+        // Usuário digita em percentual (ex: 2,5 → 0.025)
+        i = parsePtBR(rawI);
+        if (isNaN(i)) { showError('Taxa de Juros (i) inválida. Use o formato brasileiro (ex: 2,5).'); return; }
+        i = i / 100; // converte para decimal
+      }
+      if (missing !== 'n') {
+        n = parsePtBR(rawN);
+        if (isNaN(n) || n < 0) { showError('Prazo (n) inválido. Informe um número positivo.'); return; }
+      }
+
+      // 4) Validações adicionais de coerência
+      if (missing !== 'i' && i === 0 && missing === 'n') {
+        showError('Não é possível calcular n quando a taxa é 0%.');
+        return;
+      }
+      if (missing !== 'PV' && PV === 0 && (missing === 'i' || missing === 'n')) {
+        showError('Não é possível calcular a taxa ou o prazo quando PV é 0.');
+        return;
+      }
+
+      // 5) Ler as unidades selecionadas
+      const uI = unitI.value;  // unidade da taxa
+      const uN = unitN.value;  // unidade do prazo
+
+      // 6) Se a taxa está preenchida e as unidades diferem, converter a taxa
+      let conversionSteps = [];
+      if (missing !== 'i' && uI !== uN) {
+        const conv = convertRate(i, uI, uN, regime, rawI);
+        i = conv.convertedRate;
+        conversionSteps = conv.conversionSteps;
+      }
+
+      // 7) Calcular com base no regime e na variável faltante
+      let result;
+      let steps = [];
+
+      if (regime === 'compostos') {
+        ({ result, steps } = calcComposto(missing, PV, FV, i, n, rawPV, rawFV, rawI, rawN));
+      } else {
+        ({ result, steps } = calcSimples(missing, PV, FV, i, n, rawPV, rawFV, rawI, rawN));
+      }
+
+      // Prefixar os passos de conversão (se houver)
+      steps = [...conversionSteps, ...steps];
+
+      // Verificar se o resultado é válido
+      if (result === null || isNaN(result) || !isFinite(result)) {
+        showError('Não foi possível calcular o resultado com os valores informados. Verifique os dados.');
+        return;
+      }
+
+      // 8) Exibir resultado
+      displayResult(missing, result, steps, regime, uI, uN);
+    });
+
+    // ==========================
+    // CÁLCULOS: JUROS COMPOSTOS
+    // ==========================
+    function calcComposto(missing, PV, FV, i, n, rawPV, rawFV, rawI, rawN) {
+      let result = null;
+      let steps = [];
+      const regimeLabel = 'Juros Compostos';
+
+      switch (missing) {
+        case 'FV': {
+          // FV = PV * (1 + i)^n
+          result = PV * Math.pow(1 + i, n);
+          const fator = Math.pow(1 + i, n);
+
+          steps = [
+            {
+              title: 'Fórmula utilizada',
+              text: `<span class="formula">FV = PV × (1 + i)ⁿ</span>`
+            },
+            {
+              title: 'Substituição dos valores',
+              text: `<span class="formula">FV = ${rawPV} × (1 + ${rawI}%)^${rawN}</span>`
+            },
+            {
+              title: 'Conversão da taxa para decimal',
+              text: `i = ${rawI}% ÷ 100 = <span class="formula">${formatNumber(i)}</span>`
+            },
+            {
+              title: 'Cálculo do fator de capitalização',
+              text: `(1 + ${formatNumber(i)})^${formatNumber(n, 2)} = <span class="formula">${formatNumber(fator, 6)}</span>`
+            },
+            {
+              title: 'Resultado final',
+              text: `FV = ${formatCurrency(PV)} × ${formatNumber(fator, 6)} = <span class="highlight">R$ ${formatCurrency(result)}</span>`
+            }
+          ];
+          break;
+        }
+
+        case 'PV': {
+          // PV = FV / (1 + i)^n
+          const fator = Math.pow(1 + i, n);
+          result = FV / fator;
+
+          steps = [
+            {
+              title: 'Fórmula utilizada',
+              text: `<span class="formula">PV = FV ÷ (1 + i)ⁿ</span>`
+            },
+            {
+              title: 'Substituição dos valores',
+              text: `<span class="formula">PV = ${rawFV} ÷ (1 + ${rawI}%)^${rawN}</span>`
+            },
+            {
+              title: 'Conversão da taxa para decimal',
+              text: `i = ${rawI}% ÷ 100 = <span class="formula">${formatNumber(i)}</span>`
+            },
+            {
+              title: 'Cálculo do fator de capitalização',
+              text: `(1 + ${formatNumber(i)})^${formatNumber(n, 2)} = <span class="formula">${formatNumber(fator, 6)}</span>`
+            },
+            {
+              title: 'Resultado final',
+              text: `PV = ${formatCurrency(FV)} ÷ ${formatNumber(fator, 6)} = <span class="highlight">R$ ${formatCurrency(result)}</span>`
+            }
+          ];
+          break;
+        }
+
+        case 'i': {
+          // i = [(FV / PV)^(1/n)] - 1
+          if (PV === 0) { return { result: null, steps: [] }; }
+          const ratio = FV / PV;
+          const exponent = 1 / n;
+          result = Math.pow(ratio, exponent) - 1;
+
+          steps = [
+            {
+              title: 'Fórmula utilizada',
+              text: `<span class="formula">i = (FV ÷ PV)^(1/n) − 1</span>`
+            },
+            {
+              title: 'Substituição dos valores',
+              text: `<span class="formula">i = (${rawFV} ÷ ${rawPV})^(1/${rawN}) − 1</span>`
+            },
+            {
+              title: 'Cálculo da razão FV/PV',
+              text: `${formatCurrency(FV)} ÷ ${formatCurrency(PV)} = <span class="formula">${formatNumber(ratio, 6)}</span>`
+            },
+            {
+              title: 'Cálculo do expoente',
+              text: `1 ÷ ${formatNumber(n, 2)} = <span class="formula">${formatNumber(exponent, 6)}</span>`
+            },
+            {
+              title: 'Aplicação da raiz',
+              text: `(${formatNumber(ratio, 6)})^${formatNumber(exponent, 6)} = <span class="formula">${formatNumber(Math.pow(ratio, exponent), 6)}</span>`
+            },
+            {
+              title: 'Resultado final',
+              text: `i = ${formatNumber(Math.pow(ratio, exponent), 6)} − 1 = ${formatNumber(result, 6)} = <span class="highlight">${formatRate(result)}% ao período</span>`
+            }
+          ];
+          break;
+        }
+
+        case 'n': {
+          // n = log(FV / PV) / log(1 + i)
+          if (PV === 0 || i === 0) { return { result: null, steps: [] }; }
+          const ratio = FV / PV;
+          const logRatio = Math.log(ratio);
+          const logBase = Math.log(1 + i);
+          result = logRatio / logBase;
+
+          steps = [
+            {
+              title: 'Fórmula utilizada',
+              text: `<span class="formula">n = ln(FV ÷ PV) ÷ ln(1 + i)</span>`
+            },
+            {
+              title: 'Substituição dos valores',
+              text: `<span class="formula">n = ln(${rawFV} ÷ ${rawPV}) ÷ ln(1 + ${rawI}%)</span>`
+            },
+            {
+              title: 'Conversão da taxa para decimal',
+              text: `i = ${rawI}% ÷ 100 = <span class="formula">${formatNumber(i)}</span>`
+            },
+            {
+              title: 'Cálculo da razão FV/PV',
+              text: `${formatCurrency(FV)} ÷ ${formatCurrency(PV)} = <span class="formula">${formatNumber(ratio, 6)}</span>`
+            },
+            {
+              title: 'Logaritmos naturais',
+              text: `ln(${formatNumber(ratio, 6)}) = ${formatNumber(logRatio, 6)}<br>ln(1 + ${formatNumber(i)}) = ln(${formatNumber(1 + i, 6)}) = <span class="formula">${formatNumber(logBase, 6)}</span>`
+            },
+            {
+              title: 'Resultado final',
+              text: `n = ${formatNumber(logRatio, 6)} ÷ ${formatNumber(logBase, 6)} = <span class="highlight">${formatNumber(result)} períodos</span>`
+            }
+          ];
+          break;
+        }
+      }
+
+      return { result, steps };
+    }
+
+    // ==========================
+    // CÁLCULOS: JUROS SIMPLES
+    // ==========================
+    function calcSimples(missing, PV, FV, i, n, rawPV, rawFV, rawI, rawN) {
+      let result = null;
+      let steps = [];
+
+      switch (missing) {
+        case 'FV': {
+          // FV = PV * (1 + i * n)
+          const fator = 1 + i * n;
+          result = PV * fator;
+
+          steps = [
+            {
+              title: 'Fórmula utilizada',
+              text: `<span class="formula">FV = PV × (1 + i × n)</span>`
+            },
+            {
+              title: 'Substituição dos valores',
+              text: `<span class="formula">FV = ${rawPV} × (1 + ${rawI}% × ${rawN})</span>`
+            },
+            {
+              title: 'Conversão da taxa para decimal',
+              text: `i = ${rawI}% ÷ 100 = <span class="formula">${formatNumber(i)}</span>`
+            },
+            {
+              title: 'Cálculo do fator',
+              text: `1 + (${formatNumber(i)} × ${formatNumber(n, 2)}) = 1 + ${formatNumber(i * n, 6)} = <span class="formula">${formatNumber(fator, 6)}</span>`
+            },
+            {
+              title: 'Resultado final',
+              text: `FV = ${formatCurrency(PV)} × ${formatNumber(fator, 6)} = <span class="highlight">R$ ${formatCurrency(result)}</span>`
+            }
+          ];
+          break;
+        }
+
+        case 'PV': {
+          // PV = FV / (1 + i * n)
+          const fator = 1 + i * n;
+          result = FV / fator;
+
+          steps = [
+            {
+              title: 'Fórmula utilizada',
+              text: `<span class="formula">PV = FV ÷ (1 + i × n)</span>`
+            },
+            {
+              title: 'Substituição dos valores',
+              text: `<span class="formula">PV = ${rawFV} ÷ (1 + ${rawI}% × ${rawN})</span>`
+            },
+            {
+              title: 'Conversão da taxa para decimal',
+              text: `i = ${rawI}% ÷ 100 = <span class="formula">${formatNumber(i)}</span>`
+            },
+            {
+              title: 'Cálculo do fator',
+              text: `1 + (${formatNumber(i)} × ${formatNumber(n, 2)}) = 1 + ${formatNumber(i * n, 6)} = <span class="formula">${formatNumber(fator, 6)}</span>`
+            },
+            {
+              title: 'Resultado final',
+              text: `PV = ${formatCurrency(FV)} ÷ ${formatNumber(fator, 6)} = <span class="highlight">R$ ${formatCurrency(result)}</span>`
+            }
+          ];
+          break;
+        }
+
+        case 'i': {
+          // i = [(FV / PV) - 1] / n
+          if (PV === 0 || n === 0) { return { result: null, steps: [] }; }
+          const ratio = FV / PV;
+          result = (ratio - 1) / n;
+
+          steps = [
+            {
+              title: 'Fórmula utilizada',
+              text: `<span class="formula">i = [(FV ÷ PV) − 1] ÷ n</span>`
+            },
+            {
+              title: 'Substituição dos valores',
+              text: `<span class="formula">i = [(${rawFV} ÷ ${rawPV}) − 1] ÷ ${rawN}</span>`
+            },
+            {
+              title: 'Cálculo da razão FV/PV',
+              text: `${formatCurrency(FV)} ÷ ${formatCurrency(PV)} = <span class="formula">${formatNumber(ratio, 6)}</span>`
+            },
+            {
+              title: 'Subtração de 1',
+              text: `${formatNumber(ratio, 6)} − 1 = <span class="formula">${formatNumber(ratio - 1, 6)}</span>`
+            },
+            {
+              title: 'Divisão pelo prazo',
+              text: `${formatNumber(ratio - 1, 6)} ÷ ${formatNumber(n, 2)} = <span class="formula">${formatNumber(result, 6)}</span>`
+            },
+            {
+              title: 'Resultado final',
+              text: `i = ${formatNumber(result, 6)} = <span class="highlight">${formatRate(result)}% ao período</span>`
+            }
+          ];
+          break;
+        }
+
+        case 'n': {
+          // n = [(FV / PV) - 1] / i
+          if (PV === 0 || i === 0) { return { result: null, steps: [] }; }
+          const ratio = FV / PV;
+          result = (ratio - 1) / i;
+
+          steps = [
+            {
+              title: 'Fórmula utilizada',
+              text: `<span class="formula">n = [(FV ÷ PV) − 1] ÷ i</span>`
+            },
+            {
+              title: 'Substituição dos valores',
+              text: `<span class="formula">n = [(${rawFV} ÷ ${rawPV}) − 1] ÷ ${rawI}%</span>`
+            },
+            {
+              title: 'Conversão da taxa para decimal',
+              text: `i = ${rawI}% ÷ 100 = <span class="formula">${formatNumber(i)}</span>`
+            },
+            {
+              title: 'Cálculo da razão FV/PV',
+              text: `${formatCurrency(FV)} ÷ ${formatCurrency(PV)} = <span class="formula">${formatNumber(ratio, 6)}</span>`
+            },
+            {
+              title: 'Subtração de 1',
+              text: `${formatNumber(ratio, 6)} − 1 = <span class="formula">${formatNumber(ratio - 1, 6)}</span>`
+            },
+            {
+              title: 'Resultado final',
+              text: `n = ${formatNumber(ratio - 1, 6)} ÷ ${formatNumber(i, 6)} = <span class="highlight">${formatNumber(result)} períodos</span>`
+            }
+          ];
+          break;
+        }
+      }
+
+      return { result, steps };
+    }
+
+    // ==========================
+    // EXIBIR RESULTADO NA TELA
+    // ==========================
+    function displayResult(missing, result, steps, regime, uI, uN) {
+      const regimeText = regime === 'compostos' ? 'Juros Compostos' : 'Juros Simples';
+
+      // Mapear a variável para seu rótulo amigável
+      const labels = {
+        PV: 'Valor Presente (PV)',
+        FV: 'Valor Futuro (FV)',
+        i: 'Taxa de Juros (i)',
+        n: 'Prazo (n)'
+      };
+
+      // Formatar o resultado de acordo com o tipo de variável
+      let formattedResult;
+      switch (missing) {
+        case 'PV':
+        case 'FV':
+          formattedResult = `R$ ${formatCurrency(result)}`;
+          break;
+        case 'i':
+          formattedResult = `${formatRate(result)}% ${unitLabels[uN] || 'ao período'}`;
+          break;
+        case 'n':
+          formattedResult = `${formatNumber(result)} ${unitLabelsPrazo[uN] || 'períodos'}`;
+          break;
+      }
+
+      // Atualizar a UI
+      resultLabel.textContent = `${labels[missing]} — ${regimeText}`;
+      resultValue.textContent = formattedResult;
+      resultVariable.textContent = `Variável calculada: ${missing}`;
+
+      // Montar o passo a passo
+      let stepsHTML = '';
+      steps.forEach((step, idx) => {
+        stepsHTML += `
+          <div class="step-item">
+            <div class="step-number">Passo ${idx + 1} — ${step.title}</div>
+            <div class="step-text">${step.text}</div>
+          </div>
+        `;
+      });
+      stepsBody.innerHTML = stepsHTML;
+
+      // Garantir que o passo a passo esteja expandido
+      stepsToggle.classList.remove('collapsed');
+      stepsBody.style.display = 'block';
+
+      // Exibir a seção com animação (remove e re-adiciona a classe para re-triggerar a animação)
+      resultsSection.classList.remove('show');
+      // Force reflow para resetar a animação
+      void resultsSection.offsetWidth;
+      resultsSection.classList.add('show');
+
+      // Scroll suave até o resultado
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+
+</html>
